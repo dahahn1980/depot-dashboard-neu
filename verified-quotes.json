@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "instruments": [
+    {
+      "name": "DWS ESG Akkumula LC",
+      "isin": "DE0008474024",
+      "source": "deka"
+    },
+    {
+      "name": "DWS Top Dividende LD",
+      "isin": "DE0009848119",
+      "source": "deka"
+    },
+    {
+      "name": "DWS ESG Stiftungsfonds LD",
+      "isin": "DE0005318406",
+      "source": "deka"
+    },
+    {
+      "name": "DWS Smart Industrial Technologies LD",
+      "isin": "DE0005152482",
+      "source": "deka"
+    },
+    {
+      "name": "Allianz Global Artificial Intelligence A EUR",
+      "isin": "LU1548497186",
+      "source": "deka"
+    },
+    {
+      "name": "UBS Security Equity P EUR dist",
+      "isin": "LU2042518436",
+      "source": "deka"
+    },
+    {
+      "name": "DB Balanced SAA EUR LC",
+      "isin": "LU2258442917",
+      "source": "licensed_api"
+    },
+    {
+      "name": "BNP Paribas Kapitalschutz Plus SX7E",
+      "isin": "DE000PU99J26",
+      "source": "licensed_api"
+    }
+  ],
+  "history": "isin,date,currency,price,price_type,source,source_url,first_seen,last_seen\nDE0005152482,2026-12-23,EUR,276.310,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-28T21:22:04+00:00\nDE0005318406,2026-12-23,EUR,49.670,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-28T21:22:04+00:00\nDE0008474024,2026-12-23,EUR,2849.570,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-28T21:22:04+00:00\nDE0009848119,2026-12-23,EUR,175.500,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-28T21:22:04+00:00\nLU1548497186,2026-12-23,EUR,319.880,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-28T21:22:04+00:00\nLU2042518436,2026-12-21,EUR,253.680,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T07:25:33+00:00,2026-12-24T07:25:33+00:00\nLU2042518436,2026-12-23,EUR,256.200,redemption,Deka,https://www.deka.de/privatkunden-functions/fondspreise,2026-12-24T21:53:25+00:00,2026-12-28T21:22:04+00:00\n",
+  "web_quotes": "isin,observed_at,quote_date,currency,price,price_type,source,source_url,market_status,quality\nLU2258442917,2026-12-24T07:35:38.724Z,2026-12-23,EUR,126.21,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\nDE000PU99J26,2026-12-24T07:35:38.724Z,,EUR,97.09,issuer_bid,BNP Paribas,https://derivate.bnpparibas.com/product-details/DE000PU99J26/,closed_holiday,undated_observation\nLU2258442917,2026-12-25T16:59:04Z,2026-12-23,EUR,126.21,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\nDE000PU99J26,2026-12-25T16:59:04Z,2026-12-24,EUR,97.12,issuer_bid,BNP Paribas,https://derivate.bnpparibas.com/product-details/DE000PU99J26/,closed_holiday,dated\nLU2258442917,2026-12-26T17:05:01Z,2026-12-23,EUR,126.21,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\nDE000PU99J26,2026-12-26T17:05:01Z,2026-12-25,EUR,97.12,issuer_bid,BNP Paribas,https://derivate.bnpparibas.com/product-details/DE000PU99J26/,closed_holiday,dated\nLU2258442917,2026-12-27T16:58:36Z,2026-12-23,EUR,126.21,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\nDE000PU99J26,2026-12-27T16:58:36Z,2026-12-25,EUR,97.12,issuer_bid,BNP Paribas,https://derivate.bnpparibas.com/product-details/DE000PU99J26/,closed,dated\nLU2258442917,2026-12-28T17:03:06Z,2026-12-23,EUR,126.21,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\nDE000PU99J26,2026-12-28T17:03:06Z,2026-12-25,EUR,97.12,issuer_bid,BNP Paribas,https://derivate.bnpparibas.com/product-details/DE000PU99J26/,closed,dated\nDE0008474024,2026-12-29T07:32:04Z,2026-12-28,EUR,2882.37,redemption,DWS,https://www.dws.de/aktienfonds/de0008474024-dws-esg-akkumula-lc/,,dated\nDE0009848119,2026-12-29T07:32:04Z,2026-12-28,EUR,177.22,redemption,DWS,https://www.dws.de/aktienfonds/de0009848119-dws-top-dividende-ld/,,dated\nDE0005318406,2026-12-29T07:32:04Z,2026-12-28,EUR,49.76,redemption,DWS,https://www.dws.de/gemischte-fonds/de0005318406-dws-esg-stiftungsfonds-ld/,,dated\nDE0005152482,2026-12-29T07:32:04Z,2026-12-28,EUR,279.57,redemption,DWS,https://www.dws.de/aktienfonds/de0005152482-dws-smart-industrial-technologies-ld/,,dated\nLU1548497186,2026-12-29T07:32:04Z,2026-12-28,EUR,324.1300,redemption,Allianz Global Investors,https://regulatory.allianzgi.com/de-DE/B2C/Deutschland-DE/funds/mutual-funds/allianz-global-artificial-intelligence-a-eur?nav=overview,,dated\nLU2258442917,2026-12-29T07:32:04Z,2026-12-28,EUR,126.38,redemption,DWS,https://www.dws.de/gemischte-fonds/lu2258442917-db-balanced-saa-(eur)-lc/,,dated\n",
+  "market_quotes": "isin,observed_at,quote_date,currency,price,price_type,source,source_url,market_status,quality\nDE0008474024,2026-12-28T21:21:18+00:00,2026-12-23,EUR,2867.34,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-esg-akkumula-lc/kurse/historische-kurse,historical_close,dated\nDE0008474024,2026-12-28T21:21:18+00:00,2026-12-28,EUR,2864.28,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-esg-akkumula-lc/kurse/historische-kurse,last_reported,dated\nDE0009848119,2026-12-28T21:21:18+00:00,2026-12-23,EUR,176.572,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-top-dividende-ld/kurse/historische-kurse,historical_close,dated\nDE0009848119,2026-12-28T21:21:18+00:00,2026-12-28,EUR,175.546,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-top-dividende-ld/kurse/historische-kurse,last_reported,dated\nDE0008474024,2026-12-29T07:34:25Z,2026-12-28,EUR,2889.72,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-esg-akkumula-lc/kurse/historische-kurse,historical_close,dated\nDE0008474024,2026-12-29T07:34:25Z,2026-12-29,EUR,2893.2,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-esg-akkumula-lc/kurse/historische-kurse,last_reported,dated\nDE0009848119,2026-12-29T07:34:25Z,2026-12-28,EUR,178.056,exchange_last,ARIVA / Tradegate BSX,https://www.ariva.de/fonds/dws-top-dividende-ld/kurse/historische-kurse,historical_close,dated\nDE0009848119,2026-12-29T07:34:25Z,2026-12-28,EUR,178.40,exchange_last,ARIVA / Gettex,https://www.ariva.de/fonds/dws-top-dividende-ld/kurse/historische-kurse,historical_close,dated\nDE0009848119,2026-12-29T07:34:25Z,2026-12-29,EUR,178.576,exchange_last,ARIVA / Gettex,https://www.ariva.de/fonds/dws-top-dividende-ld/kurse/historische-kurse,last_reported,dated\nDE0005318406,2026-12-29T07:34:25Z,2026-12-29,EUR,49.61,exchange_last,finanzen.at / Tradegate,https://www.finanzen.at/fonds/dws-esg-stiftungsfonds-ld-de0005318406/tgt,last_reported,dated\nDE0005152482,2026-12-29T07:34:25Z,2026-12-29,EUR,282.14,exchange_last,finanzen.net / Tradegate,https://www.finanzen.net/fonds/dws-smart-industrial-technologies-ld-de0005152482/tgt,last_reported,dated\nLU1548497186,2026-12-29T07:34:25Z,2026-12-28,EUR,319.91,exchange_last,finanzen.at / Tradegate,https://www.finanzen.at/fonds/boersenplaetze/allianz-global-investors-fund-allianz-global-artificial-intelligence-a-lu1548497186,last_reported,dated\nLU1548497186,2026-12-29T07:34:25Z,2026-12-29,EUR,325.51,exchange_last,finanzen.at / Tradegate,https://www.finanzen.at/fonds/allianz-global-investors-fund-allianz-global-artificial-intelligence-a-lu1548497186/tgt,last_reported,dated\nLU2042518436,2026-12-29T07:34:25Z,2026-12-28,EUR,251.78,exchange_last,finanzen.at / München,https://www.finanzen.at/fonds/ubs-lux-investment-2-ubs-lux-security-equity-fund-p-lu2042518436,last_reported,dated\nLU2042518436,2026-12-29T07:34:25Z,2026-12-29,EUR,253.42,exchange_last,finanzen.at / München,https://www.finanzen.at/fonds/ubs-lux-investment-2-ubs-lux-security-equity-fund-p-lu2042518436,last_reported,dated\n",
+  "automaticRetrievedAt": "2026-12-28T21:22:04+00:00"
+}
