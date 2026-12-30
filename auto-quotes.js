@@ -102,11 +102,11 @@ function render(data,offline=false){
  const latestObserved=[data.automaticRetrievedAt,...observed.map(q=>q.observed_at)].filter(Boolean).map(s=>Date.parse(s)).filter(Number.isFinite).sort((a,b)=>a-b).at(-1);
  const stamp=n=>Number.isFinite(n)?new Date(n).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'}):'–';
  const age=latestObserved?Date.now()-latestObserved:Infinity;
- const status=!live?'Bankstand · keine neueren Bewertungskurse':consistent?'Berechnet · alle 8 Kurse vom Bewertungstag':'Vorläufig · fehlende Tageskurse fortgeschrieben';
+ const status=!live?'Bestätigter Bankstand · keine neueren automatischen Bewertungskurse':consistent?'Berechnet · alle 8 Kurse vom Bewertungstag':'Vorläufig · fehlende Tageskurse fortgeschrieben';
  $('#auto-status').textContent=(offline?'Offline · letzter geladener Kursfeed. ':age>36*3600000?'Kursabruf älter als 36 Stunden. ':'')+status;
- $('#auto-status').className=consistent&&!offline&&age<=36*3600000?'auto-status ok':'auto-status warn';
+ $('#auto-status').className=(!live||consistent)&&!offline&&age<=36*3600000?'auto-status ok':'auto-status warn';
  $('#auto-value').textContent=euro(c.value);
- $('#auto-cover').textContent=c.referenceCount+' / '+c.expected+' Kurse vom Bewertungstag · '+c.carried+' fortgeschrieben';
+ $('#auto-cover').textContent=!live?c.coverage+' / '+c.expected+' Bankpositionen bestätigt':c.referenceCount+' / '+c.expected+' automatische Kurse vom Bewertungstag · '+c.carried+' fortgeschrieben';
  $('#auto-date').textContent='Bewertung '+fmtDate(c.date)+' · Bestand '+fmtDate(c.asOf);
  $('#auto-gain').textContent=signed(gain);$('#auto-gain').className='auto-number '+(gain<0?'neg':'pos');
  $('#auto-gain-hint').textContent='Einstand '+euro(c.invested)+' · '+(gain/c.invested*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
@@ -115,11 +115,11 @@ function render(data,offline=false){
  $('#auto-day-hint').textContent=daily===null?'Kein vergleichbarer vorheriger Handelstag':(consistent&&p.previous.complete?'Berechnet':'Vorläufig')+' · vs. '+fmtDate(p.previous.date)+' · '+(daily/p.previous.value*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
  $('#auto-updated').textContent='Letzter belegter Abruf: '+stamp(latestObserved)+' Uhr · Referenzhandelstag: '+fmtDate(p.target);
  $('#auto-rows').innerHTML=c.rows.map(r=>{
-  const q=r.q,state=r.conflict?'Quellenkonflikt · Rückfall':!q?'Bankwert fortgeschrieben':q.quote_date<c.date?'Älter · fortgeschrieben':'Aktuell',warn=r.conflict||!q||q.quote_date<c.date;
+  const q=r.q,bankPrice=bankData.bankQuoteSnapshot?.date===latestBankDate?bankData.bankQuoteSnapshot.prices?.[r.name]:null,exactBankPrice=Number.isFinite(bankPrice)&&bankPrice>0,displayPrice=q?q.price:exactBankPrice?bankPrice:cents(r.value/r.quantity),state=r.conflict?'Quellenkonflikt · Rückfall':!q?(live?'Bankwert fortgeschrieben':'Bankstand bestätigt'):q.quote_date<c.date?'Älter · fortgeschrieben':'Aktuell',warn=r.conflict||(!q&&live)||(q&&q.quote_date<c.date);
   const m=sortedQuotes(market.filter(x=>x.isin===r.isin))[0],prev=p.previous.rows.find(x=>x.name===r.name),change=daily===null?null:cents(r.value-prev.value);
-  return '<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.isin)+'</small></td><td>'+r.quantity.toLocaleString('de-DE',{maximumFractionDigits:6})+'</td><td>'+(q?price(q.price):'–')+'<small>'+(q?(q.price_type==='issuer_bid'?'Geldkurs':'Rücknahmepreis'):'Bankwert')+'</small></td><td>'+euro(r.value)+'</td><td class="'+(change===null?'':change<0?'neg':'pos')+'">'+(change===null?'–':signed(change))+'</td><td>'+fmtDate(q?.quote_date||latestBankDate)+'</td><td>'+(q?sourceLink(q):'Bank-Screenshot')+'</td><td><span class="auto-pill '+(warn?'warn':'ok')+'">'+esc(state)+'</span>'+(r.conflict?'<small>Konflikt am '+fmtDate(r.blocked[0])+'</small>':'')+'</td><td>'+(m?price(m.price)+'<small>'+fmtDate(m.quote_date)+' · '+sourceLink(m)+'</small>':'–')+'</td></tr>';
+  return '<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.isin)+'</small></td><td>'+r.quantity.toLocaleString('de-DE',{maximumFractionDigits:6})+'</td><td>'+price(displayPrice)+'<small>'+(q?(q.price_type==='issuer_bid'?'Geldkurs':'Rücknahmepreis'):exactBankPrice?'Bankkurs (Screenshot)':'Aus Bankwert berechnet')+'</small></td><td>'+euro(r.value)+'</td><td class="'+(change===null?'':change<0?'neg':'pos')+'">'+(change===null?'–':signed(change))+'</td><td>'+fmtDate(q?.quote_date||latestBankDate)+'</td><td>'+(q?sourceLink(q):'Bank-Screenshot')+'</td><td><span class="auto-pill '+(warn?'warn':'ok')+'">'+esc(state)+'</span>'+(r.conflict?'<small>Konflikt am '+fmtDate(r.blocked[0])+'</small>':'')+'</td><td>'+(m?price(m.price)+'<small>'+fmtDate(m.quote_date)+' · '+sourceLink(m)+'</small>':'–')+'</td></tr>';
  }).join('');
- $('#auto-note').textContent='Alle 8 Positionen werden bewertet. Fehlende Tageskurse: letzter datierter konfliktfreier Kurs nach Bankstand, sonst letzter Bank-Positionswert. Historische Schätzwerte werden bei neuen Kursen rückwirkend neu berechnet. Börsenkurse sind separat. Tagesänderung = Bewertungsänderung bei zuletzt bekanntem Bestand, kein garantierter reiner Kursgewinn; unterschiedliche Bewertungsarten und verspätete Kurse können sie beeinflussen.';
+ $('#auto-note').textContent='Alle 8 Positionen werden bewertet. Bestätigte Bankkurse bleiben von automatischen Kursen getrennt. Fehlende automatische Tageskurse: letzter datierter konfliktfreier Kurs nach Bankstand, sonst letzter Bank-Positionswert. Historische Schätzwerte werden bei neuen Kursen rückwirkend neu berechnet. Börsenkurse sind separat. Tagesänderung = Bewertungsänderung bei zuletzt bekanntem Bestand, kein garantierter reiner Kursgewinn; unterschiedliche Bewertungsarten und verspätete Kurse können sie beeinflussen.';
  return p;
 }
 function key(p){return JSON.stringify(p.auto.map(s=>[s.date,s.complete,s.rows.map(r=>[r.value,r.q?.quote_date,r.conflict])]))}
@@ -141,8 +141,8 @@ async function refresh(initial=false){
 }
 async function init(){
  await refresh(true);
- await loadScript('app.js?v=6.1');
- await loadScript('v54.js?v=6.1');
+ await loadScript('app.js?v=6.1-fix1');
+ await loadScript('v54.js?v=6.1-fix1');
  $('#auto-refresh').addEventListener('click',()=>refresh());
  setInterval(()=>{if(!document.hidden)refresh()},300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!lastRead||Date.now()-lastRead>60000))refresh()});
