@@ -59,7 +59,7 @@ function calcPortfolio(bankData,quotes,now=new Date()){
  }
  const current=auto.at(-1)||bank,previous=auto.at(-2)||bank;
  const prevTrading=referenceDate(new Date(current.date+'T12:00:00Z'));
- const comparable=auto.length>1&&previous.date===prevTrading;
+ const comparable=auto.length>1&&previous.date===prevTrading&&current.complete&&previous.complete;
  return {bank,auto,current,previous,comparable,target};
 }
 function applyValuations(bankData,p){
@@ -102,6 +102,7 @@ function render(data,offline=false){
  const latestObserved=[data.automaticRetrievedAt,...observed.map(q=>q.observed_at)].filter(Boolean).map(s=>Date.parse(s)).filter(Number.isFinite).sort((a,b)=>a-b).at(-1);
  const stamp=n=>Number.isFinite(n)?new Date(n).toLocaleString('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'}):'–';
  const age=latestObserved?Date.now()-latestObserved:Infinity;
+ const referenceCoverage=holdings.filter(h=>{const isin=h.isin||wknMap[h.wkn],choice=selectVerified(observed.filter(q=>q.isin===isin&&q.quote_date<=p.target));return choice.q?.quote_date===p.target&&!choice.conflict;}).length;
  const status=!live?'Bestätigter Bankstand · keine neueren automatischen Bewertungskurse':consistent?'Berechnet · alle 8 Kurse vom Bewertungstag':'Vorläufig · fehlende Tageskurse fortgeschrieben';
  $('#auto-status').textContent=(offline?'Offline · letzter geladener Kursfeed. ':age>36*3600000?'Kursabruf älter als 36 Stunden. ':'')+status;
  $('#auto-status').className=(!live||consistent)&&!offline&&age<=36*3600000?'auto-status ok':'auto-status warn';
@@ -112,8 +113,8 @@ function render(data,offline=false){
  $('#auto-gain-hint').textContent='Einstand '+euro(c.invested)+' · '+(gain/c.invested*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
  $('#auto-bank').textContent=signed(delta);$('#auto-delta').textContent='Bankstand '+fmtDate(latestBankDate)+': '+euro(bankValue);
  $('#auto-day').textContent=daily===null?'–':signed(daily);$('#auto-day').className='auto-number '+(daily===null?'':daily<0?'neg':'pos');
- $('#auto-day-hint').textContent=daily===null?'Kein vergleichbarer vorheriger Handelstag':(consistent&&p.previous.complete?'Berechnet':'Vorläufig')+' · vs. '+fmtDate(p.previous.date)+' · '+(daily/p.previous.value*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
- $('#auto-updated').textContent='Letzter belegter Abruf: '+stamp(latestObserved)+' Uhr · Referenzhandelstag: '+fmtDate(p.target);
+ $('#auto-day-hint').textContent=daily===null?'Keine zwei vollständig vergleichbaren Handelstage':(consistent&&p.previous.complete?'Berechnet':'Vorläufig')+' · vs. '+fmtDate(p.previous.date)+' · '+(daily/p.previous.value*100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+ $('#auto-updated').textContent='Letzter belegter Abruf: '+stamp(latestObserved)+' Uhr · Referenzhandelstag: '+fmtDate(p.target)+' · '+referenceCoverage+'/'+holdings.length+' offizielle Kurse für diesen Tag';
  $('#auto-rows').innerHTML=c.rows.map(r=>{
   const q=r.q,bankPrice=bankData.bankQuoteSnapshot?.date===latestBankDate?bankData.bankQuoteSnapshot.prices?.[r.name]:null,exactBankPrice=Number.isFinite(bankPrice)&&bankPrice>0,displayPrice=q?q.price:exactBankPrice?bankPrice:cents(r.value/r.quantity),state=r.conflict?'Quellenkonflikt · Rückfall':!q?(live?'Bankwert fortgeschrieben':'Bankstand bestätigt'):q.quote_date<c.date?'Älter · fortgeschrieben':'Aktuell',warn=r.conflict||(!q&&live)||(q&&q.quote_date<c.date);
   const m=sortedQuotes(market.filter(x=>x.isin===r.isin))[0],prev=p.previous.rows.find(x=>x.name===r.name),change=daily===null?null:cents(r.value-prev.value);
@@ -124,11 +125,26 @@ function render(data,offline=false){
 }
 function key(p){return JSON.stringify(p.auto.map(s=>[s.date,s.complete,s.rows.map(r=>[r.value,r.q?.quote_date,r.conflict])]))}
 async function loadScript(src){await new Promise((ok,fail)=>{const script=document.createElement('script');script.src=src;script.onload=ok;script.onerror=fail;document.body.appendChild(script)})}
+function parseBankSource(source){
+ const match=source.trim().match(/^const D\s*=\s*(\{[\s\S]*\});$/);
+ if(!match)throw Error('Bankdatenformat unbekannt');
+ const next=JSON.parse(match[1]);
+ if(!Array.isArray(next.fullDates)||!Array.isArray(next.positions)||next.positions.length!==8||!validDate(next.fullDates.at(-1)))throw Error('Bankdaten unvollständig');
+ return next;
+}
+async function fetchFresh(url){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);return await response.text()}finally{clearTimeout(timeout)}
+}
 async function refresh(initial=false){
  if(busy)return;busy=true;const btn=$('#auto-refresh');btn.disabled=true;
  try{
-  const r=await fetch('./verified-quotes.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);
-  const data=await r.json(),p=render(data),newKey=key(p);last=data;lastRead=Date.now();
+  const data=JSON.parse(await fetchFresh('./verified-quotes.json?t='+Date.now()));
+  if(!initial){try{
+    const nextBank=parseBankSource(await fetchFresh('./data.js?t='+Date.now()));
+    if(nextBank.fullDates.at(-1)>latestBankDate||(nextBank.fullDates.at(-1)===latestBankDate&&JSON.stringify(nextBank)!==JSON.stringify(bankData))){location.reload();return}
+  }catch(error){console.warn('Bankstand konnte nicht neu geprüft werden:',error.message)}}
+  const p=render(data),newKey=key(p);last=data;lastRead=Date.now();
   try{sessionStorage.setItem('depot-quote-cache',JSON.stringify(data))}catch{}
   if(initial){Object.assign(D,applyValuations(bankData,p));valuationKey=newKey}
   else if(newKey!==valuationKey){location.reload();return}
@@ -147,6 +163,6 @@ async function init(){
  setInterval(()=>{if(!document.hidden)refresh()},300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!lastRead||Date.now()-lastRead>60000))refresh()});
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={calcPortfolio,applyValuations,build};
+if(typeof module!=='undefined'&&module.exports)module.exports={calcPortfolio,applyValuations,build,parseBankSource,referenceDate,selectVerified};
 else document.addEventListener('DOMContentLoaded',()=>init().catch(e=>{console.error(e);$('#auto-status').textContent='Dashboard konnte nicht vollständig geladen werden.'}));
 })();

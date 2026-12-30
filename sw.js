@@ -1,5 +1,5 @@
-const CACHE="depot-dashboard-neu-pwa-v1";
-const ASSETS=["./","./index.html","./style.css?v=5.3","./app.js?v=6.1-fix1","./data.js?v=6.1-fix1","./manifest.webmanifest","./v54.css?v=5.6","./v54.js?v=6.1-fix1","./auto-quotes.js?v=6.1-fix1","./auto-quotes.css?v=6.1","./icons/depot-180.png","./icons/depot-192.png","./icons/depot-512.png"];
+const CACHE="depot-dashboard-neu-pwa-v2";
+const ASSETS=["./","./index.html","./style.css?v=5.3","./app.js?v=6.1-fix1","./data.js?v=6.1-fix1","./manifest.webmanifest","./v54.css?v=5.6","./v54.js?v=6.1-fix1","./auto-quotes.js?v=6.1-fix2","./auto-quotes.css?v=6.1","./icons/depot-180.png","./icons/depot-192.png","./icons/depot-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith("depot-dashboard-neu-pwa-")||k==="depot-v6-1-fix1")).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 async function networkFirst(request,navigate=false){

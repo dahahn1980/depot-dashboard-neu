@@ -1,4 +1,4 @@
-# Depot Dashboard V5.3 – Wealth Intelligence
+# Depot Dashboard V6.1 – Wealth Intelligence
 
 Enthalten:
 - bestehendes Dashboard-Design als Basis
@@ -37,4 +37,6 @@ Alle Dateien in das Root-Verzeichnis des GitHub-Pages-Repositories hochladen und
 
 Das Dashboard lädt zusätzlich `verified-quotes.json` (öffentliche Wertpapierkurse und Quellen, keine zusätzlichen Bankbestände). Das bestehende `data.js` bleibt die Quelle für Stückzahlen, Einstand und Bankhistorie. Die Kursdatei wird nach den vereinbarten Abfragen aus dem privaten Kursmonitor synchronisiert. Die Seite lädt sie beim Öffnen, bei manueller Aktualisierung und alle fünf Minuten bei aktivem Tab neu; der Service Worker speichert den Feed nicht.
 
-Die Berechnung verwendet für jede exakte ISIN in EUR den neuesten tatsächlich datierten, konfliktfreien Rücknahmepreis bzw. den Geldkurs des Zertifikats. Bei >0,1 % Abweichung gleicher Preisart und gleichen Kursdatums wird auf den letzten konfliktfreien Kurs zurückgegriffen und der Konflikt angezeigt. Börsenkurse dienen nur zur Kontrolle. Fehlende Kurse ergeben keinen Nullkurs, sondern einen gekennzeichneten Teilwert. Gemischte oder ältere Daten ergeben einen vorläufigen Gesamtwert, keine bestätigte Tagesrendite. Alle bisherigen Bank-Messpunkte und Simulationen bleiben unverändert und ausdrücklich bankbasiert.
+Die Berechnung verwendet für jede exakte ISIN in EUR den neuesten tatsächlich datierten, konfliktfreien Rücknahmepreis bzw. den Geldkurs des Zertifikats. Bei >0,1 % Abweichung gleicher Preisart und gleichen Kursdatums wird auf den letzten konfliktfreien Kurs zurückgegriffen und der Konflikt angezeigt. Börsenkurse dienen nur zur Kontrolle. Fehlende Kurse ergeben keinen Nullkurs, sondern einen gekennzeichneten Teilwert. Gemischte oder ältere Daten ergeben einen vorläufigen Gesamtwert, keine bestätigte Tagesrendite. Alle bisherigen Bank-Messpunkte bleiben unverändert. Neuere Bewertungen werden als berechnet bzw. vorläufig markiert; Simulationen nutzen den aktuell dargestellten Wert. Ein jüngerer Bankstand hat Vorrang vor älteren oder gleich datierten externen Kursen. Eine Tagesveränderung wird nur bei zwei vollständig vergleichbaren Handelstagen gezeigt. Die Quellenabdeckung wird getrennt vom Bank-/Bewertungsstand ausgewiesen. Beim regelmäßigen Aktualisieren wird auch ein neuer Bankstand erkannt.
+
+Regressionstest: `node --test auto-quotes.test.js` (synthetische Daten, kein Netzwerk).
