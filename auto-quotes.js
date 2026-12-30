@@ -121,6 +121,7 @@ function render(data,offline=false){
   return '<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.isin)+'</small></td><td>'+r.quantity.toLocaleString('de-DE',{maximumFractionDigits:6})+'</td><td>'+price(displayPrice)+'<small>'+(q?(q.price_type==='issuer_bid'?'Geldkurs':'Rücknahmepreis'):exactBankPrice?'Bankkurs (Screenshot)':'Aus Bankwert berechnet')+'</small></td><td>'+euro(r.value)+'</td><td class="'+(change===null?'':change<0?'neg':'pos')+'">'+(change===null?'–':signed(change))+'</td><td>'+fmtDate(q?.quote_date||latestBankDate)+'</td><td>'+(q?sourceLink(q):'Bank-Screenshot')+'</td><td><span class="auto-pill '+(warn?'warn':'ok')+'">'+esc(state)+'</span>'+(r.conflict?'<small>Konflikt am '+fmtDate(r.blocked[0])+'</small>':'')+'</td><td>'+(m?price(m.price)+'<small>'+fmtDate(m.quote_date)+' · '+sourceLink(m)+'</small>':'–')+'</td></tr>';
  }).join('');
  $('#auto-note').textContent='Alle 8 Positionen werden bewertet. Bestätigte Bankkurse bleiben von automatischen Kursen getrennt. Fehlende automatische Tageskurse: letzter datierter konfliktfreier Kurs nach Bankstand, sonst letzter Bank-Positionswert. Historische Schätzwerte werden bei neuen Kursen rückwirkend neu berechnet. Börsenkurse sind separat. Tagesänderung = Bewertungsänderung bei zuletzt bekanntem Bestand, kein garantierter reiner Kursgewinn; unterschiedliche Bewertungsarten und verspätete Kurse können sie beeinflussen.';
+ if(typeof window!=='undefined')window.DepotCompact?.render(bankData,p);
  return p;
 }
 function key(p){return JSON.stringify(p.auto.map(s=>[s.date,s.complete,s.rows.map(r=>[r.value,r.q?.quote_date,r.conflict])]))}
@@ -162,6 +163,7 @@ async function init(){
  $('#auto-refresh').addEventListener('click',()=>refresh());
  setInterval(()=>{if(!document.hidden)refresh()},300000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!lastRead||Date.now()-lastRead>60000))refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={calcPortfolio,applyValuations,build,parseBankSource,referenceDate,selectVerified};
 else document.addEventListener('DOMContentLoaded',()=>init().catch(e=>{console.error(e);$('#auto-status').textContent='Dashboard konnte nicht vollständig geladen werden.'}));
